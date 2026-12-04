@@ -1,0 +1,13 @@
+day,start,end,title,module_code,location,type,staff
+Monday,09:00,11:00,Software Engineering,COMP285001,William Bragg Computing UG teaching lab (2.05),Lecture,Amy Brereton
+Monday,11:00,12:00,2870 Tutorial,COMP287001,Clarendon Building Cluster (GR.07),Lab Class,Dr Thomas Ranner & Prof Steven Noble
+Monday,13:00,14:00,COMP Maths Lunch,COMP Level 2 Students,William Bragg SR (GR.18),Drop-in session,Dr Eleanor Davies
+Monday,14:00,16:00,Theoret Found of Comp Sci II,COMP287001,Chemistry LT A (2.15),Lecture,Dr Thomas Ranner/Prof Kristina Vuskovic
+Monday,16:00,17:00,Theoret Found of Comp Sci II,COMP287001,Baines Wing SR (2.06),Tutorial,Dr Peter Bollada
+Tuesday,09:00,11:00,Beyond the Core,COMP286001,Chemistry LT A (2.15),Lecture,Dr James Dyer
+Tuesday,14:00,16:00,Beyond the Core,COMP286001,Clarendon Building Cluster (GR.07),Drop-in session,Dr James Dyer
+Wednesday,10:00,12:00,Theoret Found of Comp Sci II,COMP287001,Chemistry LT A (2.15),Lecture,Prof Steven Noble
+Wednesday,13:00,14:00,COMP Maths Lunch,COMP Level 2 Students,William Bragg SR (GR.18),Drop-in session,Dr Eleanor Davies
+Thursday,11:00,13:00,Beyond the Core,COMP286001,Michael Sadler RBLT (LG.X04),Lecture,Dr James Dyer
+Thursday,16:00,17:00,Theoret Found of Comp Sci II,COMP287001,Civil Engineering SR (3.13),Tutorial,Dr Peter Bollada
+Friday,09:00,11:00,Software Engineering,COMP285001,Worsley SR (9.60),Lecture,Amy Brereton

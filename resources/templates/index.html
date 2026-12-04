@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniLeeds Student Planner</title>
+    <link rel="stylesheet" href="styles.css" />
+
+  </head>
+  <body>
+    <header style="text-align: center">
+      <h1>UniLeeds Student Planner</h1>
+    </header>
+
+    <main>
+      <section id="timetable">
+        <h2>My timetable</h2>
+        <form id="timetable-form" method="get">
+          <label for="day">Show:</label>
+          <select id="day" name="day">
+            {{day-options}}
+          </select>
+          <button type="submit">Show timetable</button>
+        </form>
+        <p id="lesson-count">{{lesson-count}}</p>
+        <ul id="lesson-list" class="cards">{{lesson-cards}}</ul>
+      </section>
+
+      <section>
+        <h2>Campus events</h2>
+        <ul class="cards">
+          <li>
+            <h3>Commuter coffee morning</h3>
+            <p>Monday, 10:00–11:00</p>
+            <p>1915: Sir William Henry Bragg Building</p>
+          </li>
+          <li>
+            <h3>CV and placement drop-in</h3>
+            <p>Tuesday, 13:00–14:00</p>
+            <p>Careers Centre: 5–7 Cromer Terrace</p>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Study spaces</h2>
+        <ul class="cards">
+          <li>
+            <h3>Laidlaw Library</h3>
+            <p><strong>Availability:</strong> Spaces available</p>
+          </li>
+          <li>
+            <h3>Edward Boyle Library</h3>
+            <p><strong>Availability:</strong> Busy</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

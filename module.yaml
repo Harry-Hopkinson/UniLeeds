@@ -1,0 +1,15 @@
+
+product: jvm/app
+
+dependencies:
+  - $ktor.server.config.yaml
+  - $ktor.server.core
+  - $ktor.server.netty
+  - $ktor.server.contentNegotiation
+  - $ktor.serialization.kotlinx.json
+  - $libs.logback.classic
+
+
+settings:
+  ktor: enabled
+
