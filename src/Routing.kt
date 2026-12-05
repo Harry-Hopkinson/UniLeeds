@@ -30,8 +30,7 @@ fun Application.configureRouting() {
             val page = try {
                 withContext(Dispatchers.IO) {
                     val lessons = readTimetable()
-                    val selected = if (day == "all") lessons else lessons.filter { it["day"] == day }
-                    renderTimetablePage(selected, day)
+                    renderTimetablePage(lessons, day)
                 }
             } catch (error: Exception) {
                 call.application.log.error("Could not render the timetable page", error)

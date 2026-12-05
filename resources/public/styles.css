@@ -11,14 +11,15 @@ body {
 }
 
 header {
-  padding: 24px;
+  padding: 12px;
+  text-align: center;
   background: #245344;
   color: white;
 }
 
 h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 22px;
 }
 
 h2 {
@@ -41,7 +42,7 @@ a:hover {
 
 main {
   max-width: 1000px;
-  margin: 24px auto;
+  margin: 12px auto;
   padding: 0 20px;
 }
 
@@ -115,14 +116,207 @@ button {
   outline-offset: 3px;
 }
 
+#timetable {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: calc(100vh - 90px);
+  height: calc(100svh - 90px);
+  max-height: 800px;
+  margin: 12px 0;
+  padding: 12px;
+}
+
+#timetable h2,
+#lesson-count,
+#timetable-help {
+  margin: 0;
+}
+
+#timetable h2 {
+  font-size: 20px;
+}
+
+#lesson-count,
+#timetable-help {
+  font-size: 12px;
+}
+
+#timetable-form {
+  flex-wrap: nowrap;
+  font-size: 13px;
+}
+
+#timetable-form select {
+  min-width: 0;
+  margin-left: 0;
+}
+
+#timetable-form button {
+  padding: 8px;
+}
+
+.week-grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.week-heading,
+.week-body {
+  display: grid;
+  grid-template-columns: 34px repeat(var(--days), minmax(0, 1fr));
+}
+
+.week-heading {
+  padding-bottom: 6px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.day-heading abbr {
+  text-decoration: none;
+}
+
+.time-heading {
+  text-align: left;
+}
+
+.week-body {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  border-bottom: 1px solid #d8dddd;
+}
+
+.time-axis {
+  position: relative;
+  color: #555;
+  font-size: 9px;
+}
+
+.time-axis span {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.time-axis span:first-child {
+  transform: none;
+}
+
+.time-axis span:last-child {
+  transform: translateY(-100%);
+}
+
+.day-column {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--minutes), minmax(0, 1fr));
+  gap: 0 2px;
+  padding: 0 1px;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid #d8dddd;
+  background: repeating-linear-gradient(to bottom, #d8dddd 0 1px, transparent 1px calc(100% / var(--hours)));
+}
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  margin: 1px 0;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: clamp(9px, 1.8vw, 12px);
+  line-height: 1.15;
+  text-align: left;
+}
+
+.lesson:hover {
+  filter: brightness(0.95);
+}
+
+.lesson:focus-visible {
+  z-index: 1;
+}
+
+.lesson-time {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.lesson-short {
+  display: none;
+  font-weight: bold;
+}
+
+.lesson-title {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.colour-0 { background: #dfecff; color: #153d72; }
+.colour-1 { background: #e9e2f8; color: #50317b; }
+.colour-2 { background: #d8f0e4; color: #17523b; }
+.colour-3 { background: #fff0cd; color: #644500; }
+.colour-4 { background: #fbe0e8; color: #792543; }
+.colour-5 { background: #d9f1f5; color: #19525d; }
+
+
+.empty-day {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  margin: 0;
+  color: #555;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+dialog {
+  width: min(90vw, 480px);
+  max-height: 85svh;
+  padding: 24px;
+  border: 1px solid #245344;
+  border-radius: 8px;
+  color: #252525;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+dialog h2 {
+  font-size: 20px;
+}
+
+dialog dt {
+  font-weight: bold;
+}
+
+dialog dd {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 600px) {
-  header {
-    padding: 20px;
+  .week-grid[style*="--days: 5"] .lesson-title,
+  .week-grid[style*="--days: 5"] .lesson-end {
+    display: none;
   }
 
-  h1 {
-    font-size: 24px;
+  .week-grid[style*="--days: 5"] .lesson-short {
+    display: block;
   }
+
 
   main {
     padding: 0 12px;
@@ -135,4 +329,58 @@ button {
   .cards {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  header {
+    padding: 4px;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
+
+  main {
+    margin-top: 4px;
+  }
+
+  #timetable {
+    height: calc(100svh - 46px);
+    margin-top: 4px;
+    padding: 8px;
+    gap: 4px;
+  }
+
+  #timetable h2,
+  #lesson-count,
+  #timetable-help,
+
+  .lesson-title,
+  .lesson-end {
+    display: none;
+  }
+
+  #timetable-form select,
+  #timetable-form button {
+    padding: 4px;
+  }
+
+  .week-heading {
+    padding-bottom: 2px;
+  }
+
+  .lesson {
+    display: block;
+  }
+
+  .lesson-time,
+  .lesson-short,
+  .week-grid[style*="--days: 5"] .lesson-short {
+    display: inline;
+  }
+
+  .lesson-short {
+    margin-left: 3px;
+  }
+
 }

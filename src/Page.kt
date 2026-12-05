@@ -1,48 +1,111 @@
 package com
 
 import io.ktor.server.application.Application
+import java.time.LocalTime
 
 val timetableDays = listOf("all", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
 
 fun renderTimetablePage(lessons: List<Map<String, String>>, day: String): String {
+    require(day in timetableDays) { "Choose a weekday or the whole week" }
     val template = requireNotNull(
         Application::class.java.classLoader.getResource("templates/index.html")
     ) { "Could not find the page template" }.readText(Charsets.UTF_8)
 
-    val options = timetableDays.joinToString("\n") { value ->
-        val selected = if (value == day) " selected" else ""
-        val label = if (value == "all") "Whole week" else value
-        """<option value="$value"$selected>$label</option>"""
+    val days = if (day == "all") timetableDays.drop(1) else listOf(day)
+    val selected = lessons.filter { it["day"] in days }
+    val modules = lessons.map { it["module_code"].orEmpty() }.distinct().sorted()
+    val colours = modules.withIndex().associate { it.value to it.index % 6 }
+    val labels = modules.associateWith { module ->
+        lessons.first { it["module_code"].orEmpty() == module }["title"].orEmpty()
+            .split(Regex("\\s+")).filter { it.isNotEmpty() }
+            .joinToString("") { it.take(1) }.take(4).uppercase()
     }
-    val cards = if (lessons.isEmpty()) {
-        "<li>No classes on this day.</li>"
-    } else {
-        lessons.joinToString("\n") { lesson ->
+    // Keep the time scale and module colours unchanged when switching days.
+    val startHour = minOf(9, lessons.minOfOrNull { minutes(it.getValue("start")) / 60 } ?: 9)
+    val endHour = maxOf(17, lessons.maxOfOrNull { (minutes(it.getValue("end")) + 59) / 60 } ?: 17)
+    val startMinute = startHour * 60
+    val duration = (endHour - startHour) * 60
+
+    val options = timetableDays.joinToString("\n") { value ->
+        val checked = if (value == day) " selected" else ""
+        val label = if (value == "all") "Whole week" else value
+        """<option value="$value"$checked>$label</option>"""
+    }
+    val headings = days.joinToString("\n") { value ->
+        """<div class="day-heading"><abbr title="$value">${value.take(3)}</abbr></div>"""
+    }
+    val times = (startHour..endHour).joinToString("\n") { hour ->
+        val position = (hour - startHour) * 100.0 / (endHour - startHour)
+        """<span style="top: $position%">${"%02d:00".format(hour)}</span>"""
+    }
+    var lessonIndex = 0
+    val details = StringBuilder()
+    val columns = days.joinToString("\n") { value ->
+        val dayLessons = selected.filter { it["day"] == value }.sortedBy { it["start"] }
+        val laneEnds = mutableListOf<Int>()
+        val blocks = dayLessons.joinToString("\n") { lesson ->
+            val start = minutes(lesson.getValue("start"))
+            val end = minutes(lesson.getValue("end"))
+            require(end > start) { "A class must end after it starts" }
+            val lane = laneEnds.indexOfFirst { it <= start }.let { if (it < 0) laneEnds.size else it }
+            if (lane == laneEnds.size) laneEnds.add(end) else laneEnds[lane] = end
+            val id = "lesson-${lessonIndex++}"
             val title = escapeHtml(lesson["title"].orEmpty())
             val module = escapeHtml(lesson["module_code"].orEmpty())
-            val lessonDay = escapeHtml(lesson["day"].orEmpty())
-            val start = escapeHtml(lesson["start"].orEmpty())
-            val end = escapeHtml(lesson["end"].orEmpty())
+            val time = "${escapeHtml(lesson.getValue("start"))}–${escapeHtml(lesson.getValue("end"))}"
             val location = escapeHtml(lesson["location"].orEmpty())
             val type = escapeHtml(lesson["type"].orEmpty())
             val staff = escapeHtml(lesson["staff"].orEmpty())
+            details.append(
+                """
+                <dialog id="$id" aria-labelledby="$id-title">
+                  <h2 id="$id-title">$title</h2>
+                  <dl>
+                    <dt>Module</dt><dd>$module</dd>
+                    <dt>When</dt><dd>$value, $time</dd>
+                    <dt>Location</dt><dd>$location</dd>
+                    <dt>Type</dt><dd>$type</dd>
+                    <dt>Staff</dt><dd>$staff</dd>
+                  </dl>
+                  <form method="dialog"><button>Close</button></form>
+                </dialog>
+                """.trimIndent()
+            )
             """
-                <li>
-                  <h3>$title ($module)</h3>
-                  <p>$lessonDay, $start–$end</p>
-                  <p>$location</p>
-                  <p>Type: $type</p>
-                  <p>$staff</p>
-                </li>
+              <button type="button" class="lesson colour-${colours.getValue(lesson["module_code"].orEmpty())}"
+                style="grid-row: ${start - startMinute + 1} / ${end - startMinute + 1}; grid-column: ${lane + 1}"
+                aria-haspopup="dialog" aria-controls="$id"
+                aria-label="$title ($module), $value $time, $location, $type, $staff"
+                title="$title — $time — $location">
+                <span class="lesson-time">${escapeHtml(lesson.getValue("start"))}<span class="lesson-end"><wbr>–${escapeHtml(lesson.getValue("end"))}</span></span>
+                <span class="lesson-title">$title</span>
+                <span class="lesson-short" aria-hidden="true">${escapeHtml(labels.getValue(lesson["module_code"].orEmpty()))}</span>
+              </button>
             """.trimIndent()
         }
+        val content = if (dayLessons.isEmpty()) """<p class="empty-day">No classes</p>""" else blocks
+        """<div class="day-column" role="group" aria-label="$value" style="grid-template-columns: repeat(${maxOf(1, laneEnds.size)}, minmax(0, 1fr))">$content</div>"""
     }
 
-    return template
-        .replace("{{day-options}}", options)
-        .replace("{{lesson-count}}", "${lessons.size} classes shown.")
-        .replace("{{lesson-cards}}", cards)
+
+    val replacements = mapOf(
+        "day-options" to options,
+        "lesson-count" to "${selected.size} ${if (selected.size == 1) "class" else "classes"} · ${if (day == "all") "Whole week" else day}",
+        "day-count" to days.size.toString(),
+        "minute-count" to duration.toString(),
+        "hour-count" to (endHour - startHour).toString(),
+        "day-headings" to headings,
+        "time-labels" to times,
+        "day-columns" to columns,
+
+        "lesson-details" to details.toString()
+    )
+    return Regex("""\{\{([a-z-]+)}}""").replace(template) { match ->
+        replacements.getValue(match.groupValues[1])
+    }
 }
+
+private fun minutes(time: String): Int = LocalTime.parse(time).let { it.hour * 60 + it.minute }
 
 private fun escapeHtml(value: String): String = value
     .replace("&", "&amp;")
