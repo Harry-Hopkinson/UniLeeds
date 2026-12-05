@@ -1,0 +1,5 @@
+1. Harry gets frustrated that room/time changes arrive by email and rarely appear as a notification, and he wants to know about changes promptly. A feature I would design for Harry is push notifications for any change to his lectures or tutorials, showing the old and new time or room, so he can adjust his plans while he is still commuting and doesn't miss a lecture because of a last-minute change.
+ 
+2. Harry's timetable is spread across different pages and he has to scroll to see the whole week, but his goal is to plan his week and other activities at a glance. I would design a compact weekly view that fits on a single phone screen without scrolling, with each lecture shown as a colour-coded block. I would also allow filtering so Harry can easily switch between their days.
+
+3. Harry finds the campus very large, with many rooms that have similar names, and he wants a description of how to find and access them. A useful feature for him would be a "Find my room" button on each timetable entry that opens Google maps with walking directions. This helps him arrive on time for all his lectures and tutorials.
