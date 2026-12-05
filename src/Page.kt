@@ -1,6 +1,8 @@
 package com
 
 import io.ktor.server.application.Application
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.time.LocalTime
 
 val timetableDays = listOf("all", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
@@ -56,6 +58,20 @@ fun renderTimetablePage(lessons: List<Map<String, String>>, day: String): String
             val location = escapeHtml(lesson["location"].orEmpty())
             val type = escapeHtml(lesson["type"].orEmpty())
             val staff = escapeHtml(lesson["staff"].orEmpty())
+            val walkingUrl = roomDirectionsUrl(lesson["location"].orEmpty(), "walking")
+            val transitUrl = roomDirectionsUrl(lesson["location"].orEmpty(), "transit")
+            val directions = if (walkingUrl == null || transitUrl == null) {
+                "<p>Directions unavailable: no room location has been provided.</p>"
+            } else {
+                """
+                <p class="directions-actions">
+                  <a class="room-directions" href="${escapeHtml(walkingUrl)}" target="_blank" rel="noopener noreferrer"
+                    aria-label="Walking directions (Google Maps, opens in a new tab)">Walking</a>
+                  <a class="room-directions" href="${escapeHtml(transitUrl)}" target="_blank" rel="noopener noreferrer"
+                    aria-label="Public transport directions (Google Maps, opens in a new tab)">Public transport</a>
+                </p>
+                """.trimIndent()
+            }
             details.append(
                 """
                 <dialog id="$id" aria-labelledby="$id-title">
@@ -67,6 +83,7 @@ fun renderTimetablePage(lessons: List<Map<String, String>>, day: String): String
                     <dt>Type</dt><dd>$type</dd>
                     <dt>Staff</dt><dd>$staff</dd>
                   </dl>
+                  $directions
                   <form method="dialog"><button>Close</button></form>
                 </dialog>
                 """.trimIndent()
@@ -103,6 +120,25 @@ fun renderTimetablePage(lessons: List<Map<String, String>>, day: String): String
     return Regex("""\{\{([a-z-]+)}}""").replace(template) { match ->
         replacements.getValue(match.groupValues[1])
     }
+}
+
+private val campusBuildings = mapOf(
+    "William Bragg" to "Sir William Henry Bragg Building",
+    "Clarendon Building" to "Clarendon Building",
+    "Chemistry" to "Chemistry Building",
+    "Baines Wing" to "Baines Wing",
+    "Michael Sadler" to "Michael Sadler Building",
+    "Civil Engineering" to "Civil Engineering Building",
+    "Worsley" to "Worsley Building"
+)
+
+private fun roomDirectionsUrl(location: String, travelMode: String): String? {
+    val room = location.trim().takeIf { it.isNotEmpty() } ?: return null
+    // Route known rooms to their building rather than asking Maps to geocode an indoor room.
+    val building = campusBuildings.entries.firstOrNull { room.startsWith(it.key, ignoreCase = true) }?.value ?: room
+    val destination = URLEncoder.encode("$building, University of Leeds, Leeds, UK", StandardCharsets.UTF_8)
+    // Omitting origin lets Google Maps use the user's location without collecting it in this app.
+    return "https://www.google.com/maps/dir/?api=1&destination=$destination&travelmode=$travelMode"
 }
 
 private fun minutes(time: String): Int = LocalTime.parse(time).let { it.hour * 60 + it.minute }

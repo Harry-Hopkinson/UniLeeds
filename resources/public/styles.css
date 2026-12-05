@@ -298,6 +298,26 @@ dialog h2 {
   font-size: 20px;
 }
 
+.room-directions {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #245344;
+  border-radius: 4px;
+  background: #245344;
+  color: white;
+  text-decoration: none;
+}
+
+.room-directions:hover {
+  text-decoration: underline;
+}
+
+.directions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 dialog dt {
   font-weight: bold;
 }
